@@ -2,11 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Daily Verse</title>
+<link rel="icon" type="image/x-icon" href="/at1.ico">
 <style>
-:root{--bg:#0c0c0e;--panel:#151518;--gold:#d4af5f;--dim:#96783e;--text:#efe7d6;color-scheme:dark}
+:root{--bg:#3c967b;--panel:#151518;--gold:#d4af5f;--dim:#96783e;--text:#efe7d6;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-header{text-align:center;padding:28px 0 12px}h1{margin:0;font-weight:400;letter-spacing:.25em;font-size:1.1rem;color:var(--gold);text-transform:uppercase}
-.sub{color:var(--dim);font-size:.85rem;margin-top:6px}
+header{text-align:center;padding:28px 0 12px}h1{margin:0;font-weight:400;letter-spacing:.25em;font-size:2.1rem;color:var(--gold);text-transform:uppercase}
+.sub{color:var(--dim);font-size:1.25rem;margin-top:6px}
 main{max-width:640px;margin:0 auto}
 #card{width:100%;aspect-ratio:1;display:block;border-radius:6px;background:var(--panel)}
 .bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
@@ -17,7 +18,7 @@ h2{font-weight:400;color:var(--gold);font-size:1rem;letter-spacing:.2em;text-tra
 .months button.on{background:var(--gold);color:#000}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
 .grid img{width:100%;border-radius:4px;cursor:pointer;display:block;border:1px solid transparent}.grid img:hover{border-color:var(--gold)}
-footer{text-align:center;color:var(--dim);font-size:.75rem;padding:32px 0}
+footer{text-align:center;color:var(--dim);font-size:1.5;padding:32px 0}
 </style>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NQPPSXNJ"></script>
 <script>
@@ -26,14 +27,14 @@ footer{text-align:center;color:var(--dim);font-size:.75rem;padding:32px 0}
   gtag('js', new Date());
 </script>
 </head><body>
-<header><h1>Daily Verse</h1><div class="sub" id="theme"></div></header>
+<header><h1>Keep your Bible Verse at First</h1><div class="sub" id="theme"></div></header>
 <main>
 <img id="card" alt="Daily Bible verse">
 <div class="bar"><button id="prev">&larr; Previous</button><button id="today">Today</button><button id="next">Next &rarr;</button></div>
 <div class="bar"><button id="share">Share</button><a class="btn" id="dl" download>Download image</a></div>
 <h2>Browse all days</h2><div class="months" id="months"></div><div class="grid" id="grid"></div>
 </main>
-<footer>Scripture: King James Version (public domain)</footer>
+<footer><h3>Scripture: King James Version (public domain)</h3></footer>
 <script>
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let V={},KEYS=[],cur,shown='';const $=id=>document.getElementById(id);
