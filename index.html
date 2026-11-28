@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Verse</title>
+<style>
+:root{--bg:#0c0c0e;--panel:#151518;--gold:#d4af5f;--dim:#96783e;--text:#efe7d6;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+header{text-align:center;padding:28px 0 12px}h1{margin:0;font-weight:400;letter-spacing:.25em;font-size:1.1rem;color:var(--gold);text-transform:uppercase}
+.sub{color:var(--dim);font-size:.85rem;margin-top:6px}
+main{max-width:640px;margin:0 auto}
+#card{width:100%;aspect-ratio:1;display:block;border-radius:6px;background:var(--panel)}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+button,a.btn{background:transparent;border:1px solid var(--dim);color:var(--gold);padding:10px 16px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{background:var(--gold);color:#000}
+h2{font-weight:400;color:var(--gold);font-size:1rem;letter-spacing:.2em;text-transform:uppercase;margin:32px 0 10px}
+.months{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.months button{flex:none;padding:6px 12px;font-size:.8rem}
+.months button.on{background:var(--gold);color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
+.grid img{width:100%;border-radius:4px;cursor:pointer;display:block;border:1px solid transparent}.grid img:hover{border-color:var(--gold)}
+footer{text-align:center;color:var(--dim);font-size:.75rem;padding:32px 0}
+</style></head><body>
+<header><h1>Daily Verse</h1><div class="sub" id="theme"></div></header>
+<main>
+<img id="card" alt="Daily Bible verse">
+<div class="bar"><button id="prev">&larr; Previous</button><button id="today">Today</button><button id="next">Next &rarr;</button></div>
+<div class="bar"><button id="share">Share</button><a class="btn" id="dl" download>Download image</a></div>
+<h2>Browse all days</h2><div class="months" id="months"></div><div class="grid" id="grid"></div>
+</main>
+<footer>Scripture: King James Version (public domain)</footer>
+<script>
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let V={},KEYS=[],cur,shown='';const $=id=>document.getElementById(id);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function todayKey(){const t=iso(new Date());if(V[t])return t;return t<KEYS[0]?KEYS[0]:KEYS[KEYS.length-1]}
+function show(k,push){if(!V[k])return;cur=k;const v=V[k];$('card').src='images/'+k+'.jpg';$('card').alt=v.ref+' - '+v.text;
+ $('theme').textContent=v.theme;$('dl').href='images/'+k+'.jpg';$('dl').download='verse-'+k+'.jpg';
+ document.title=v.ref+' | Daily Verse';if(push!==false)try{history.replaceState(null,'','#'+k)}catch(e){}
+ if(shown!==k.slice(0,7))month(k.slice(0,7))}
+function month(ym){shown=ym;[...$('months').children].forEach(b=>b.classList.toggle('on',b.dataset.ym===ym));
+ $('grid').innerHTML='';KEYS.filter(k=>k.slice(0,7)===ym).forEach(k=>{const i=new Image();i.loading='lazy';i.src='images/'+k+'.jpg';i.alt=V[k].ref;i.onclick=()=>{show(k);scrollTo({top:0,behavior:'smooth'})};$('grid').appendChild(i)})}
+function step(n){const i=KEYS.indexOf(cur)+n;if(i>=0&&i<KEYS.length)show(KEYS[i])}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('today').onclick=()=>show(todayKey());
+$('share').onclick=async()=>{const v=V[cur],t=v.ref+' - '+v.text;try{if(navigator.share)await navigator.share({title:'Daily Verse',text:t,url:location.href});else{await navigator.clipboard.writeText(t+'\n'+location.href);$('share').textContent='Copied!';setTimeout(()=>$('share').textContent='Share',1500)}}catch(e){}};
+fetch('verses.json').then(r=>r.json()).then(d=>{V=d;KEYS=Object.keys(V).sort();
+ [...new Set(KEYS.map(k=>k.slice(0,7)))].forEach(ym=>{const b=document.createElement('button');b.dataset.ym=ym;b.textContent=MN[+ym.slice(5)-1]+(ym.endsWith('-01')||ym===KEYS[0].slice(0,7)?' \u2019'+ym.slice(2,4):'');b.onclick=()=>month(ym);$('months').appendChild(b)});
+ const h=location.hash.slice(1);show(V[h]?h:todayKey(),false)});
+</script></body></html>
