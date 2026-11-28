@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AT1 – Daily Bible Verse",
+  "version": "1.0.0",
+  "description": "View today's Bible verse from AT1 directly in Chrome.",
+  "action": {
+    "default_title": "AT1 – Daily Bible Verse",
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "https://at1.in/*"
+  ]
+}
