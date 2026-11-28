@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AT1 – Daily Bible Verse</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <div class="brand">AT1</div>
+        <div class="subtitle">Daily Bible Verse</div>
+      </div>
+      <button id="openSite" class="site-btn" title="Open AT1.in">↗</button>
+    </header>
+
+    <section class="verse-card">
+      <img id="verseImage" src="" alt="Daily Bible verse">
+      <div id="status" class="status">Loading today's verse…</div>
+    </section>
+
+    <div class="date-row">
+      <button id="prevBtn" class="nav-btn" title="Previous verse">‹</button>
+      <div>
+        <div id="dateLabel" class="date"></div>
+        <div id="reference" class="reference"></div>
+      </div>
+      <button id="nextBtn" class="nav-btn" title="Next verse">›</button>
+    </div>
+
+    <div class="actions">
+      <button id="todayBtn" class="secondary-btn">Today</button>
+      <button id="shareBtn" class="secondary-btn">Share</button>
+      <button id="downloadBtn" class="secondary-btn">Download</button>
+    </div>
+
+    <footer>Scripture: King James Version (public domain)</footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
