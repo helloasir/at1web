@@ -3,12 +3,15 @@ name: Daily Bible verse post
 on:
   schedule:
     - cron: "30 19 * * *"      # 19:30 UTC = 01:00 IST (India)
-  workflow_dispatch:            # lets you run it by hand from the Actions tab
+  workflow_dispatch:            # run by hand from the Actions tab
     inputs:
       dry_run:
         description: "Dry run (post nothing)"
         type: boolean
         default: true
+      date:
+        description: "Date to test, YYYY-MM-DD (blank = today in IST)"
+        default: ""
       only:
         description: "Platforms, e.g. facebook,instagram,x"
         default: "facebook,instagram,x"
@@ -34,11 +37,14 @@ jobs:
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          EVENT: ${{ github.event_name }}
+          DRY_IN: ${{ inputs.dry_run }}
+          DATE_IN: ${{ inputs.date }}
+          ONLY_IN: ${{ inputs.only }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            python post_daily.py --dry-run
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python post_daily.py --only "${{ inputs.only }}"
-          else
-            python post_daily.py
+          ARGS=()
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ -n "$DATE_IN" ]; then ARGS+=(--date "$DATE_IN"); fi
+            if [ "$DRY_IN" = "true" ]; then ARGS+=(--dry-run); else ARGS+=(--only "$ONLY_IN"); fi
           fi
+          python post_daily.py "${ARGS[@]}"

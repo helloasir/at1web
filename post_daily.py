@@ -25,6 +25,7 @@ X_API_SECRET = os.environ.get("X_API_SECRET", "")
 X_ACCESS_TOKEN = os.environ.get("X_ACCESS_TOKEN", "")
 X_ACCESS_SECRET = os.environ.get("X_ACCESS_SECRET", "")
 
+LINK = SITE_URL or BRAND      # shown once in captions
 TAGS = "#BibleVerse #DailyVerse #VerseOfTheDay #KJV #Faith"
 
 
@@ -43,18 +44,16 @@ def caption_for(d, v):
     lines = [f"\u201c{v['text']}\u201d", f"\u2014 {v['ref']}", ""]
     if d.weekday() == 6:
         lines += ["\u271d Today is the Lord\u2019s Day \u2014 let\u2019s go to church.", ""]
-    lines += [f"Share this verse with someone who needs it \U0001F64F", f"{BRAND}", ""]
-    if SITE_URL:
-        lines += [SITE_URL, ""]
-    lines.append(TAGS)
+    lines += ["Share this verse with someone who needs it \U0001F64F", LINK, "", TAGS]
     return "\n".join(lines)
 
 
 def caption_for_x(d, v):
-    """X allows 280 chars. The image already carries the verse, so trim if needed."""
-    tail = f"\n\n{BRAND}\n\n#BibleVerse #DailyVerse"
+    """X allows 280 chars (any link counts as 23). The image carries the verse, so trim if needed."""
+    tail = f"\n\n{LINK}\n\n#BibleVerse #DailyVerse"
+    tail_len = len(tail) - len(LINK) + 23
     full = f"\u201c{v['text']}\u201d \u2014 {v['ref']}"
-    if len(full) + len(tail) + 23 <= X_LIMIT:      # +23 = safety margin for X link counting
+    if len(full) + tail_len <= X_LIMIT:
         return full + tail
     return f"Daily verse: {v['ref']}" + tail
 
@@ -100,13 +99,14 @@ def main():
     a = ap.parse_args()
 
     d = datetime.date.fromisoformat(a.date) if a.date else datetime.datetime.now(IST).date()
-    if d.year != 2027:
-        sys.exit(f"This card set covers 2027 only (got {d}).")
     rel = relative_path(d)
     img = os.path.join(HERE, *rel.split("/"))
     if not os.path.exists(img):
         sys.exit(f"No image found for {d}: {img}")
-    v = load_verse(d)
+    try:
+        v = load_verse(d)
+    except KeyError:
+        sys.exit(f"No verse found for {d} in verses.json")
     caps = {"facebook": caption_for(d, v), "instagram": caption_for(d, v), "x": caption_for_x(d, v)}
     print(f"Date: {d} ({v['day']})\nImage: {rel}\n\n--- Facebook/Instagram caption ---\n{caps['facebook']}\n"
           f"\n--- X caption ({len(caps['x'])} chars incl. full link) ---\n{caps['x']}\n")
