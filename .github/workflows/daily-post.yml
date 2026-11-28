@@ -1,0 +1,44 @@
+name: Daily Bible verse post
+
+on:
+  schedule:
+    - cron: "30 19 * * *"      # 19:30 UTC = 01:00 IST (India)
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
+    inputs:
+      dry_run:
+        description: "Dry run (post nothing)"
+        type: boolean
+        default: true
+      only:
+        description: "Platforms, e.g. facebook,instagram,x"
+        default: "facebook,instagram,x"
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Post today's verse
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python post_daily.py --dry-run
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python post_daily.py --only "${{ inputs.only }}"
+          else
+            python post_daily.py
+          fi
