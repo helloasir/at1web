@@ -1,0 +1,17 @@
+# Files in the repo that must NOT be published on the website
+.assetsignore
+wrangler.jsonc
+src
+tools
+functions
+.github
+.gitattributes
+.git
+node_modules
+.wrangler
+post_daily.py
+requirements.txt
+verses.json
+verses.csv
+list*.txt
+*.md

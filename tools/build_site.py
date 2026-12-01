@@ -226,34 +226,69 @@ nf = head('Page not found | at1.in', ddesc, B + '/', dimg, 'at1.in', 'website', 
 """
 open('404.html', 'w', encoding='utf-8').write(nf)
 
-# ---- Cloudflare Pages Function: serve today's page on "/" (IST), canonical "/"
-os.makedirs('functions', exist_ok=True)
-open('functions/index.js', 'w', encoding='utf-8').write(f"""// Serves today's verse page (IST) at "/" so crawlers and link previews see today's meta tags.
-// Falls back to the static index.html (context.next) on any problem.
+# ---- Cloudflare Worker (static assets): serve today's page on "/" (IST), canonical "/"
+import shutil
+shutil.rmtree('functions', ignore_errors=True)          # Pages Functions are not used any more
+os.makedirs('src', exist_ok=True)
+open('src/worker.js', 'w', encoding='utf-8').write(f"""// Serves today's verse page (IST) at "/" so crawlers and link previews see today's meta tags.
+// Every other URL is served straight from the static assets. Any problem falls back to the static index.html.
 const FIRST = '{FIRST}', LAST = '{LAST}';
 
-export async function onRequest(context) {{
-  try {{
-    const {{ request, env }} = context;
-    if (request.method !== 'GET' && request.method !== 'HEAD') return context.next();
+export default {{
+  async fetch(request, env) {{
     const url = new URL(request.url);
-    let date = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); // today in IST
-    if (date < FIRST) date = FIRST;
-    if (date > LAST) date = LAST;
-    const res = await env.ASSETS.fetch(new Request(new URL('/verse/' + date + '/', url.origin).toString()));
-    if (!res.ok) return context.next();
-    const out = new HTMLRewriter()
-      .on('link[rel="canonical"]', {{ element(e) {{ e.setAttribute('href', 'https://at1.in/'); }} }})
-      .on('meta[property="og:url"]', {{ element(e) {{ e.setAttribute('content', 'https://at1.in/'); }} }})
-      .transform(res);
-    const headers = new Headers(out.headers);
-    headers.set('content-type', 'text/html; charset=utf-8');
-    headers.set('cache-control', 'public, max-age=300');
-    return new Response(out.body, {{ status: 200, headers }});
-  }} catch (err) {{
-    return context.next();
-  }}
-}}
+    if (url.pathname === '/' && (request.method === 'GET' || request.method === 'HEAD')) {{
+      try {{
+        let date = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); // today in IST
+        if (date < FIRST) date = FIRST;
+        if (date > LAST) date = LAST;
+        const res = await env.ASSETS.fetch(new Request(new URL('/verse/' + date + '/', url.origin).toString()));
+        if (res.ok) {{
+          const out = new HTMLRewriter()
+            .on('link[rel="canonical"]', {{ element(e) {{ e.setAttribute('href', 'https://at1.in/'); }} }})
+            .on('meta[property="og:url"]', {{ element(e) {{ e.setAttribute('content', 'https://at1.in/'); }} }})
+            .transform(res);
+          const headers = new Headers(out.headers);
+          headers.set('content-type', 'text/html; charset=utf-8');
+          headers.set('cache-control', 'public, max-age=300');
+          return new Response(out.body, {{ status: 200, headers }});
+        }}
+      }} catch (err) {{ /* fall through to the static page */ }}
+    }}
+    return env.ASSETS.fetch(request);
+  }},
+}};
+""")
+open('wrangler.jsonc', 'w', encoding='utf-8').write("""{
+  // IMPORTANT: "name" must be exactly the name of your Worker in the Cloudflare dashboard
+  "name": "at1",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/"],
+    "not_found_handling": "404-page"
+  }
+}
+""")
+open('.assetsignore', 'w').write("""# Files in the repo that must NOT be published on the website
+.assetsignore
+wrangler.jsonc
+src
+tools
+functions
+.github
+.gitattributes
+.git
+node_modules
+.wrangler
+post_daily.py
+requirements.txt
+verses.json
+verses.csv
+list*.txt
+*.md
 """)
 
 # ---- sitemap + robots
