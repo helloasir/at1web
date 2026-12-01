@@ -4,7 +4,7 @@ Runs on GitHub Actions every day at 01:00 IST. Secrets come from environment var
 
 Local test:  python post_daily.py --dry-run
              python post_daily.py --date 2027-03-28 --dry-run
-Repo layout: images/YYYY-MM-DD.jpg (365 cards) + verses.json (reference, text, theme, day)
+Repo layout: images/YYYY/MM_YYYY/YYYY-MM-DD.jpg + verses.json (reference, text, theme, day)
 """
 import argparse, datetime, json, os, sys
 from urllib.parse import quote
@@ -25,7 +25,11 @@ X_API_SECRET = os.environ.get("X_API_SECRET", "")
 X_ACCESS_TOKEN = os.environ.get("X_ACCESS_TOKEN", "")
 X_ACCESS_SECRET = os.environ.get("X_ACCESS_SECRET", "")
 
-LINK = SITE_URL or BRAND      # shown once in captions
+
+
+def link_for(d):
+    """Link shown once in captions: that day's own page (https://at1.in/verse/YYYY-MM-DD/)."""
+    return f"{SITE_URL}/verse/{d.isoformat()}/" if SITE_URL else BRAND
 TAGS = "#BibleVerse #DailyVerse #VerseOfTheDay #KJV #Faith"
 
 
@@ -36,7 +40,7 @@ def load_verse(d):
 
 def relative_path(d):
     # Instagram only accepts JPEG, so the cards are .jpg
-    return f"images/{d.isoformat()}.jpg"
+    return f"images/{d.year}/{d.month:02d}_{d.year}/{d.isoformat()}.jpg"
 
 
 def caption_for(d, v):
@@ -44,14 +48,15 @@ def caption_for(d, v):
     lines = [f"\u201c{v['text']}\u201d", f"\u2014 {v['ref']}", ""]
     if d.weekday() == 6:
         lines += ["\u271d Today is the Lord\u2019s Day \u2014 let\u2019s go to church.", ""]
-    lines += ["Share this verse with someone who needs it \U0001F64F", LINK, "", TAGS]
+    lines += ["Share this verse with someone who needs it \U0001F64F", link_for(d), "", TAGS]
     return "\n".join(lines)
 
 
 def caption_for_x(d, v):
     """X allows 280 chars (any link counts as 23). The image carries the verse, so trim if needed."""
-    tail = f"\n\n{LINK}\n\n#BibleVerse #DailyVerse"
-    tail_len = len(tail) - len(LINK) + 23
+    link = link_for(d)
+    tail = f"\n\n{link}\n\n#BibleVerse #DailyVerse"
+    tail_len = len(tail) - len(link) + 23
     full = f"\u201c{v['text']}\u201d \u2014 {v['ref']}"
     if len(full) + tail_len <= X_LIMIT:
         return full + tail
