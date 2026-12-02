@@ -154,8 +154,9 @@ def day_page(i):
     prv = f'<a class="btn" href="/verse/{KEYS[i-1]}/" rel="prev">\u2190 Previous</a>' if i > 0 else '<span class="btn" aria-disabled="true">\u2190 Previous</span>'
     nxt = f'<a class="btn" href="/verse/{KEYS[i+1]}/" rel="next">Next \u2192</a>' if i < len(KEYS)-1 else '<span class="btn" aria-disabled="true">Next \u2192</span>'
     ym = k[:7]; mon = [x for x in KEYS if x[:7] == ym]
-    yms = list(dict.fromkeys(x[:7] for x in KEYS))
+    yms = [y for y in dict.fromkeys(x[:7] for x in KEYS) if y[:4] == k[:4]]
     chips = ''.join(f'<li><a href="/verse/{next(x for x in KEYS if x[:7]==y)}/"{" aria-current=\"true\"" if y==ym else ""}>{MONTHS[int(y[5:])-1][:3]} {y[:4]}</a></li>' for y in yms)
+    ychips = ''.join(f'<li><a href="/verse/{next(x for x in KEYS if x[:4]==yy)}/"{" aria-current=\"true\"" if yy==k[:4] else ""}>{yy}</a></li>' for yy in dict.fromkeys(x[:4] for x in KEYS))
     days = ''.join(f'<li><a href="/verse/{x}/" title="{E(refc(V[x]["ref"]))}"{" class=\"sun\"" if dobj(x).weekday()==6 else ""}{" aria-current=\"page\"" if x==k else ""}>{dobj(x).day}</a></li>' for x in mon)
     church = '<p class="church">\u271d Sunday is the Lord\u2019s Day \u2014 let\u2019s go to church together.</p>\n' if d.weekday() == 6 else ''
     share_text = f"\u201c{t}\u201d \u2014 {ref} (KJV)\n\n{page}"
@@ -173,8 +174,9 @@ def day_page(i):
 <div class="btns"><button class="btn primary" id="share" type="button" data-text="{E(share_text)}" data-link="{page}" data-file="verse-{k}.jpg">Share</button><a class="btn" href="/{irel(k)}" download="verse-{k}.jpg">Download image</a></div>
 {church}<blockquote><p>\u201c{E(t)}\u201d</p></blockquote>
 <cite>{E(ref)} (KJV)</cite>
-<h2>Browse by month</h2>
-<ul class="chips">{chips}</ul>
+<h2>Browse by year and month</h2>
+<ul class="chips">{ychips}</ul>
+<ul class="chips" style="margin-top:10px">{chips}</ul>
 <h2>{MONTHS[int(ym[5:])-1]} {ym[:4]}</h2>
 <ul class="days">{days}</ul>
 <p class="note">Theme this month: {E(v['theme'])}</p>

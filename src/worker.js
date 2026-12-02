@@ -1,6 +1,6 @@
 // Serves today's verse page (IST) at "/" so crawlers and link previews see today's meta tags.
 // Every other URL is served straight from the static assets. Any problem falls back to the static index.html.
-const FIRST = '2026-11-28', LAST = '2027-12-31';
+const FIRST = '2026-11-28', LAST = '2028-12-31';
 
 export default {
   async fetch(request, env) {
