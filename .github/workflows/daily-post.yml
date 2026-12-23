@@ -2,7 +2,7 @@ name: Daily Bible verse post
 
 on:
   schedule:
-    - cron: "0 0 * * *" # 00:00 UTC = 05:30 IST
+    - cron: "30 5 * * *" # 05:30 Asia/Kolkata
   workflow_dispatch:
     inputs:
       dry_run:
