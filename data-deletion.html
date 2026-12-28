@@ -1,35 +1,204 @@
-User Data Deletion
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Data Deletion | at1.in</title>
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #212529;
+            --muted-text: #6c757d;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --border-color: #e9ecef;
+        }
 
-Last Updated: 24 December 2026
-At at1.in, we respect your privacy. Our site is a daily Bible verse platform and does not require user accounts or store personal profiles. However, if you have interacted with our website, shared pages via social platforms (such as Facebook or Instagram), or contacted us directly, you can request the deletion of any associated data at any time.
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-What Data May Be Collected
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
 
-Depending on how you use at1.in, minimal data may be processed:
-• Basic Usage & Analytics Data: Standard server logs, IP addresses, browser type, and page views used to keep the site running smoothly.
-• Social Login / App Interactions (if applicable): If you connected or shared content through a third-party platform (such as Meta/Facebook), basic platform identifiers may be transmitted during that interaction.
-• Direct Communications: Your email address or message details if you contacted us for support.
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
 
-How to Request Data Deletion
+        header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
 
+        h1 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
 
-Option 1: Request via Email
+        .last-updated {
+            font-size: 0.9rem;
+            color: var(--muted-text);
+            font-style: italic;
+        }
 
-To delete any personal data or correspondence associated with you:
-1. Send an email to privacy@at1.in 
-2. Use the subject line: User Data Deletion Request.
-3. Include the email address, social profile link, or details related to your interaction so we can locate and remove any records.
-We will confirm your request within 48 hours and complete deletion within 7 business days.
+        h2 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.3rem;
+            border-bottom: 1px solid var(--border-color);
+        }
 
-Option 2: Remove App Access via Facebook / Meta
+        h3 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
 
-If you interacted with at1.in through Facebook and want to remove our app permissions and trigger a deletion request:
-1. Log into your Facebook account.
-2. Go to Settings & Privacy > Settings.
-3. Open Apps and Websites in the left menu.
-4. Find at1.in in your list of active apps and click Remove.
-5. Select the option to delete posts, videos, or events at1.in posted on your timeline, and confirm removal.
+        p {
+            margin-bottom: 1rem;
+        }
 
-Need Help?
+        ul, ol {
+            margin-bottom: 1.25rem;
+            padding-left: 1.75rem;
+        }
 
-If you have questions about your data or privacy on at1.in, reach out to us at privacy@at1.in.
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .option-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .option-box h3 {
+            margin-top: 0;
+        }
+
+        .contact-note {
+            background-color: #f1f5f9;
+            padding: 1.25rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--muted-text);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 1rem 0.5rem;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>User Data Deletion</h1>
+            <p class="last-updated">Last Updated: 24 December 2026</p>
+        </header>
+
+        <section>
+            <p>
+                At <strong>at1.in</strong>, we respect your privacy. Our site is a daily Bible verse platform and does not require user accounts or store personal profiles. However, if you have interacted with our website, shared pages via social platforms (such as Facebook or Instagram), or contacted us directly, you can request the deletion of any associated data at any time.
+            </p>
+        </section>
+
+        <section>
+            <h2>What Data May Be Collected</h2>
+            <p>Depending on how you use at1.in, minimal data may be processed:</p>
+            <ul>
+                <li><strong>Basic Usage &amp; Analytics Data:</strong> Standard server logs, IP addresses, browser type, and page views used to keep the site running smoothly.</li>
+                <li><strong>Social Login / App Interactions (if applicable):</strong> If you connected or shared content through a third-party platform (such as Meta/Facebook), basic platform identifiers may be transmitted during that interaction.</li>
+                <li><strong>Direct Communications:</strong> Your email address or message details if you contacted us for support.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>How to Request Data Deletion</h2>
+
+            <div class="option-box">
+                <h3>Option 1: Request via Email</h3>
+                <p>To delete any personal data or correspondence associated with you:</p>
+                <ol>
+                    <li>Send an email to <a href="mailto:privacy@at1.in?subject=User%20Data%20Deletion%20Request">privacy@at1.in</a>.</li>
+                    <li>Use the subject line: <strong>User Data Deletion Request</strong>.</li>
+                    <li>Include the email address, social profile link, or details related to your interaction so we can locate and remove any records.</li>
+                </ol>
+                <p style="margin-bottom: 0;">We will confirm your request within <strong>48 hours</strong> and complete deletion within <strong>7 business days</strong>.</p>
+            </div>
+
+            <div class="option-box">
+                <h3>Option 2: Remove App Access via Facebook / Meta</h3>
+                <p>If you interacted with at1.in through Facebook and want to remove our app permissions and trigger a deletion request:</p>
+                <ol>
+                    <li>Log into your Facebook account.</li>
+                    <li>Go to <strong>Settings &amp; Privacy &gt; Settings</strong>.</li>
+                    <li>Open <strong>Apps and Websites</strong> in the left menu.</li>
+                    <li>Find <strong>at1.in</strong> in your list of active apps and click <strong>Remove</strong>.</li>
+                    <li>Select the option to delete posts, videos, or events at1.in posted on your timeline, and confirm removal.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section>
+            <h2>Need Help?</h2>
+            <div class="contact-note">
+                <p style="margin-bottom: 0;">
+                    If you have questions about your data or privacy on at1.in, reach out to us at <a href="mailto:privacy@at1.in">privacy@at1.in</a>.
+                </p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 at1.in. All rights reserved.</p>
+        </footer>
+    </main>
+</body>
+</html>
