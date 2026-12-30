@@ -2,8 +2,7 @@ name: Daily Bible verse post
 
 on:
   schedule:
-    - cron: "30 5 * * *" # 05:30 IST
-      timezone: "Asia/Kolkata"
+    - cron: "30 19 * * *" # 01:00 AM IST (19:30 UTC previous day)
   workflow_dispatch:
     inputs:
       dry_run:
