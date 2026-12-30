@@ -21,7 +21,8 @@ on:
           - facebook,instagram
           - facebook
           - instagram
-        default: facebook,instagram
+          - threads
+        default: facebook,instagram,threads
 
 permissions:
   contents: read
@@ -53,6 +54,7 @@ jobs:
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
           META_INSTAGRAM_ACCOUNT_ID: ${{ secrets.META_INSTAGRAM_ACCOUNT_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
           DRY_RUN: ${{ inputs.dry_run }}
           DATE_INPUT: ${{ inputs.date }}

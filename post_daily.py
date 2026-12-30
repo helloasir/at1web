@@ -29,6 +29,8 @@ SITE_URL = os.environ.get(
 PAGE_ID = os.environ.get("META_PAGE_ID", "")
 PAGE_TOKEN = os.environ.get("META_PAGE_ACCESS_TOKEN", "")
 IG_USER_ID = os.environ.get("META_INSTAGRAM_ACCOUNT_ID", "")
+THREADS_TOKEN = os.environ.get("THREADS_ACCESS_TOKEN", "")
+THREADS_GRAPH = "https://graph.threads.net/v1.0"
 
 TAGS = "#BibleVerse #DailyVerse #VerseOfTheDay #KJV #Faith"
 
@@ -280,6 +282,111 @@ def post_instagram(image_url, caption):
         "published": published
     }
 
+# --------------------------------------------------
+# THREADS PUBLISHING
+# --------------------------------------------------
+
+def threads_request(method, endpoint, data=None, params=None):
+    response = requests.request(
+        method,
+        f"{THREADS_GRAPH}/{endpoint}",
+        data=data,
+        params=params,
+        timeout=120
+    )
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = {"message": response.text[:500]}
+
+    if not response.ok or "error" in payload:
+        error = payload.get("error", {})
+        message = (
+            error.get("message")
+            or payload.get("message")
+            or f"HTTP {response.status_code}"
+        )
+        raise RuntimeError(f"Threads API error: {message}")
+
+    return payload
+
+def post_threads(image_url, caption):
+    # Threads limit is 500 characters
+    text = caption[:500].rstrip()
+
+    # Verify token belongs to correct account
+    me = threads_request(
+        "GET",
+        "me",
+        params={
+            "fields": "id,username",
+            "access_token": THREADS_TOKEN
+        }
+    )
+
+    username = me.get("username", "")
+    user_id = me.get("id")
+
+    print(f"Threads account: @{username} ({user_id})")
+
+    if username.lower() != "dailybiblecalander":
+        raise RuntimeError(
+            f"Wrong Threads account: @{username}. "
+            "Expected @dailybiblecalander"
+        )
+
+    # STEP 1: Create container
+    created = threads_request(
+        "POST",
+        f"{user_id}/threads",
+        data={
+            "media_type": "IMAGE",
+            "image_url": image_url,
+            "text": text,
+            "access_token": THREADS_TOKEN
+        }
+    )
+
+    creation_id = created.get("id")
+    if not creation_id:
+        raise RuntimeError("Threads container returned no ID")
+
+    # STEP 2: Wait for Threads to process image
+    print("Waiting 30 seconds for Threads image processing...")
+    time.sleep(30)
+
+    for attempt in range(6):
+        status = threads_request(
+            "GET",
+            creation_id,
+            params={
+                "fields": "status,error_message",
+                "access_token": THREADS_TOKEN
+            }
+        )
+        print(f"Threads container status: {status}")
+
+        if status.get("status") == "FINISHED":
+            break
+        if status.get("status") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Threads processing failed: {status}")
+
+        time.sleep(10)
+
+    # STEP 3: Publish
+    published = threads_request(
+        "POST",
+        f"{user_id}/threads_publish",
+        data={
+            "creation_id": creation_id,
+            "access_token": THREADS_TOKEN
+        }
+    )
+
+    return {
+        "creation_id": creation_id,
+        "published": published
+    }
 
 # --------------------------------------------------
 # MAIN
@@ -327,7 +434,7 @@ def main():
         if item.strip()
     ]
 
-    allowed = {"facebook", "instagram"}
+    allowed = {"facebook", "instagram", "threads"}
 
     unknown = sorted(set(platforms) - allowed)
 
@@ -358,12 +465,19 @@ def main():
         return
 
     # CHECK SECRETS
+    required = {}
 
-    required = {
-        "META_PAGE_ID": PAGE_ID,
-        "META_PAGE_ACCESS_TOKEN": PAGE_TOKEN,
-        "META_INSTAGRAM_ACCOUNT_ID": IG_USER_ID
-    }
+    if "facebook" in platforms or "instagram" in platforms:
+        
+        required.update({
+            "META_PAGE_ID": PAGE_ID,
+            "META_PAGE_ACCESS_TOKEN": PAGE_TOKEN,
+            "META_INSTAGRAM_ACCOUNT_ID": IG_USER_ID
+        })
+
+    if "threads" in platforms:
+        required["THREADS_ACCESS_TOKEN"] = THREADS_TOKEN
+    
 
     missing = [
         name
@@ -383,7 +497,8 @@ def main():
 
     posters = {
         "facebook": post_facebook,
-        "instagram": post_instagram
+        "instagram": post_instagram,
+        "threads": post_threads
     }
 
     failures = []
