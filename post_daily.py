@@ -410,8 +410,8 @@ def main():
 
     parser.add_argument(
         "--only",
-        default="facebook,instagram",
-        help="facebook,instagram"
+        default="facebook,instagram,threads",
+        help="facebook,instagram,threads"
     )
 
     args = parser.parse_args()
